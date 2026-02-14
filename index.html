@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Star Wars Quiz</title>
+
+<style>
+:root {
+  --bg: #05070d;
+  --panel: #0e162b;
+  --accent: #ffd54a;
+  --blue: #00bcd4;
+  --red: #ff5252;
+  --text: #eaf2ff;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #111b3f, #02030a);
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#app {
+  width: 92%;
+  max-width: 420px;
+  background: linear-gradient(160deg, #0c1430, #060914);
+  border-radius: 20px;
+  box-shadow: 0 0 30px #000;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.logo {
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+#question {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+.answers {
+  display: grid;
+  gap: 10px;
+}
+
+button {
+  padding: 14px;
+  font-size: 16px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1a2a6c, #0f2027);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px #2c3e70, 0 0 12px #000;
+}
+
+button.correct {
+  background: linear-gradient(135deg, #1b5e20, #66bb6a);
+  color: #000;
+}
+
+button.wrong {
+  background: linear-gradient(135deg, #b71c1c, #ff5252);
+  color: #000;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+.footer {
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+#restart {
+  margin-top: 15px;
+  width: 100%;
+  background: linear-gradient(135deg, #ffd54a, #ffb300);
+  color: #000;
+  font-weight: bold;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+  <div class="logo">STAR WARS QUIZ</div>
+  <div id="question"></div>
+  <div class="answers" id="answers"></div>
+
+  <div class="footer">
+    <div id="progress"></div>
+    <div id="score"></div>
+  </div>
+
+  <button id="restart" onclick="startQuiz()">RESTART</button>
+</div>
+
+<script>
+const quiz = [
+  {
+    q: "Хто сказав фразу: «I am your father»?",
+    a: ["Люк Скайвокер", "Обі-Ван Кенобі", "Дарт Вейдер", "Йода"],
+    c: 2
+  },
+  {
+    q: "Як називається корабель Хана Соло?",
+    a: ["X-Wing", "Star Destroyer", "TIE Fighter", "Millennium Falcon"],
+    c: 3
+  },
+  {
+    q: "Який колір світлового меча у Йоди?",
+    a: ["Синій", "Зелений", "Червоний", "Фіолетовий"],
+    c: 1
+  },
+  {
+    q: "Хто створив C-3PO?",
+    a: ["Люк", "Лея", "Анакін", "Палпатін"],
+    c: 2
+  },
+  {
+    q: "Яка зброя джедаїв?",
+    a: ["Бластер", "Спис", "Світловий меч", "Гармата"],
+    c: 2
+  }
+];
+
+let index = 0;
+let score = 0;
+
+const qEl = document.getElementById("question");
+const aEl = document.getElementById("answers");
+const pEl = document.getElementById("progress");
+const sEl = document.getElementById("score");
+const rBtn = document.getElementById("restart");
+
+function startQuiz() {
+  index = 0;
+  score = 0;
+  rBtn.style.display = "none";
+  showQuestion();
+}
+
+function showQuestion() {
+  const item = quiz[index];
+  qEl.textContent = item.q;
+  aEl.innerHTML = "";
+  pEl.textContent = `${index + 1} / ${quiz.length}`;
+  sEl.textContent = `Score: ${score}`;
+
+  item.a.forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = text;
+    btn.onclick = () => checkAnswer(btn, i);
+    aEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn, i) {
+  const correct = quiz[index].c;
+  const buttons = document.querySelectorAll(".answers button");
+
+  buttons.forEach(b => b.disabled = true);
+
+  if (i === correct) {
+    btn.classList.add("correct");
+    score += 10;
+  } else {
+    btn.classList.add("wrong");
+    buttons[correct].classList.add("correct");
+  }
+
+  setTimeout(() => {
+    index++;
+    if (index < quiz.length) {
+      showQuestion();
+    } else {
+      endQuiz();
+    }
+  }, 800);
+}
+
+function endQuiz() {
+  qEl.textContent = "Вікторина завершена 🌌";
+  aEl.innerHTML = `<div style="text-align:center;font-size:18px;">
+    Твій результат:<br><b>${score} балів</b>
+  </div>`;
+  pEl.textContent = "";
+  sEl.textContent = "";
+  rBtn.style.display = "block";
+}
+
+startQuiz();
+</script>
+</body>
+</html>
